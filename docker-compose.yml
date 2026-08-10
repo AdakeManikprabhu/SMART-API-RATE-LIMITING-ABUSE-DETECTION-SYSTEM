@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smart-api-rate-limiter-app
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_URL=jdbc:postgresql://postgres:5432/rate_limiter_db
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=postgres
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ratelimiter-net
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: smart-api-rate-limiter-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=rate_limiter_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rate_limiter_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ratelimiter-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: smart-api-rate-limiter-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ratelimiter-net
+
+networks:
+  ratelimiter-net:
+    driver: bridge
+
+volumes:
+  postgres_data:

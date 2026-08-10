@@ -1,0 +1,57 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: smart-api-rate-limiter
+
+  profiles:
+    active: dev
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/rate_limiter_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+# Custom Application Rate Limit & Risk Configuration
+rate-limit:
+  user:
+    requests: 100
+    window-seconds: 60
+  premium:
+    requests: 500
+    window-seconds: 60
+  admin:
+    requests: 10000
+    window-seconds: 60
+  risk:
+    suspicious-threshold: 30
+    high-risk-threshold: 60
+    block-threshold: 80
+  block:
+    duration-minutes: 15
+
+# Springdoc OpenAPI Config
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
